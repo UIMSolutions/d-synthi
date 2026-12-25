@@ -1,0 +1,6 @@
+.yamlink/
+.dub/
+/synthesizer
+/synthesizer-test-*
+*.o
+*.a

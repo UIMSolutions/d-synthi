@@ -1,0 +1,44 @@
+doctype html
+html(lang="#{view.code(view.language)}")
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width, initial-scale=1")
+		meta(name="author", content="#{view.Info.author}")
+		meta(name="htmx-config", content='{"includeIndicatorStyles":false,"allowEval":false}')
+		title= view.Info.name
+		link(rel="icon", href="data:,")
+		link(rel="stylesheet", href="#{view.asset(`tabler.min.css`)}")
+		link(rel="stylesheet", href="#{view.asset(`app.css`)}")
+		script(src="#{view.asset(`htmx.min.js`)}", defer)
+		script(src="#{view.asset(`app.js`)}", defer)
+	body(data-bs-theme="dark")
+		.page
+			.page-wrapper
+				header.page-header
+					.container-xl
+						.row.align-items-center.g-2
+							.col
+								h1.page-title
+									a.text-reset(href="/")= view.Info.name
+							block status
+							.col-auto
+								form#language-form(method="get")
+									select#language.form-select(name="lang", aria-label="#{view.t(`app.language`)}")
+										- foreach (l; view.languages)
+											option(value="#{view.code(l)}", lang="#{view.code(l)}", selected=l == view.language)= view.name(l)
+									noscript
+										button.btn(type="submit") OK
+							.col-auto
+								a.btn(href="/help", hx-get="/help", hx-target="#dialog-body")= view.t("help.title")
+							.col-auto
+								a.btn(href="/about", hx-get="/about", hx-target="#dialog-body")= view.t("about.title")
+				main.page-body
+					.container-xl
+						block content
+				footer.footer.footer-transparent
+					.container-xl.text-secondary #{view.Info.copyright}
+		dialog#dialog.card
+			.card-body
+				#dialog-body
+				form.text-end.mt-3(method="dialog")
+					button.btn.btn-primary= view.t("app.close")

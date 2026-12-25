@@ -1,0 +1,11 @@
+.piano { position: relative; display: flex; height: 170px; touch-action: none; user-select: none; }
+.wk, .bk { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: .8rem; cursor: pointer; }
+.wk { flex: 1; background: #eef0f4; color: #39404d; border: 1px solid #20232a; border-radius: 0 0 6px 6px; }
+.wk.on { background: #7cb8f5; }
+.bk { position: absolute; top: 0; width: 6%; height: 100px; background: #14161b; color: #c8ccd4; z-index: 2;
+      border-radius: 0 0 4px 4px; transform: translateX(-50%); }
+.bk.on { background: #3a86d8; }
+#env { width: 100%; height: 140px; background: #171a20; border-radius: 6px; }
+#dialog { width: min(640px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); margin: auto; overflow: auto; }
+#dialog::backdrop { background: rgba(0, 0, 0, .6); }
+#dialog:not([open]) { display: none; }

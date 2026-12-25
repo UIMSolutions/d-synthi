@@ -1,0 +1,13 @@
+h2= view.t("about.title")
+p= view.t("about.description")
+dl.row
+	dt.col-4= view.t("about.version")
+	dd.col-8= view.Info.appVersion
+	dt.col-4= view.t("about.author")
+	dd.col-8= view.Info.author
+	dt.col-4= view.t("about.copyright")
+	dd.col-8= view.Info.copyright
+	dt.col-4= view.t("about.license")
+	dd.col-8= view.Info.license
+	dt.col-4= view.t("about.thirdParty")
+	dd.col-8= view.Info.thirdParty

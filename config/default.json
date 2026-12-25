@@ -1,0 +1,7 @@
+{
+  "port": 8765,
+  "language": "auto",
+  "translationsDir": "data/i18n",
+  "tlsCertificate": "",
+  "tlsKey": ""
+}

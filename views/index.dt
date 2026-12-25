@@ -1,0 +1,51 @@
+extends layout
+
+
+
+block status
+	.col-auto
+		span#status.badge.bg-red.text-red-fg(role="status", data-on="#{view.t(`status.connected`)}", data-off="#{view.t(`status.disconnected`)}")= view.t("status.disconnected")
+
+block content
+	- import std.conv : to;
+	.row.row-cards
+		.col-md-6
+			.card
+				.card-header
+					h2.card-title= view.t("osc.title")
+				.card-body
+					#waves.btn-group.w-100
+						- foreach (w; view.waveforms)
+							button.btn.btn-outline-primary(type="button", data-value="#{w}")= view.t("wave." ~ w.to!string)
+		.col-md-6
+			.card
+				.card-header
+					h2.card-title= view.t("filter.title")
+				.card-body
+					- foreach (s; view.sliders("filter"))
+						include _slider
+		.col-md-6
+			.card
+				.card-header
+					h2.card-title= view.t("lfo.title")
+				.card-body
+					#targets.btn-group.w-100.mb-3
+						- foreach (x; view.lfoTargets)
+							button.btn.btn-outline-primary(type="button", data-value="#{x}")= view.t("lfo." ~ x.to!string)
+					- foreach (s; view.sliders("lfo"))
+						include _slider
+		.col-md-6
+			.card
+				.card-header
+					h2.card-title= view.t("env.title")
+				.card-body
+					- foreach (s; view.sliders("env"))
+						include _slider
+					canvas#env(role="img", aria-label="#{view.t(`env.preview`)}")
+		.col-12
+			.card
+				.card-header
+					h2.card-title= view.t("keys.title")
+					.card-subtitle.ms-auto= view.t("keys.hint")
+				.card-body
+					#piano.piano(data-letters="#{view.t(`keys.letters`)}")

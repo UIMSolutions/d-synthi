@@ -1,0 +1,5 @@
+.mb-3
+	label.form-label.d-flex.justify-content-between(for="r-#{s.id}")
+		span= view.t(s.labelKey)
+		output.text-secondary(id="v-#{s.id}", for="r-#{s.id}")
+	input.form-range(type="range", min="0", max="1000", step="any", id="r-#{s.id}", data-param="#{s.id}", data-group="#{s.group}", data-lo="#{s.range.min}", data-hi="#{s.range.max}", data-initial="#{s.range.initial}", data-log="#{s.range.logarithmic}", data-unit="#{s.unit}", data-decimals="#{s.decimals}")

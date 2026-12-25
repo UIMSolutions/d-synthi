@@ -1,0 +1,10 @@
+h2= view.t("help.title")
+p= view.t("help.intro")
+- foreach (topic; ["keys", "osc", "filter", "lfo", "env"])
+	h3= view.t(topic ~ ".title")
+	p= view.t("help." ~ topic)
+h3= view.t("help.trouble.title")
+ul
+	li= view.t("help.trouble.sound")
+	li= view.t("help.trouble.connection")
+	li= view.t("help.trouble.port")
