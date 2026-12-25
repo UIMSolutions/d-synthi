@@ -21,6 +21,9 @@ Zur Laufzeit ist kein Internet nötig: tabler.io und htmx sind in die Binärdate
     dub run -- --help             # Hilfe
     dub run -- --version          # Version, Autor, Copyright
 
+## Flatpak
+Bauen, installieren und weitergeben: [flatpak/README.md](flatpak/README.md).
+
 ## Sprachen
 Deutsch, Englisch, Japanisch, Französisch, Spanisch, Türkisch. Reihenfolge der Auswahl:
 Auswahl in der Oberfläche oder `--lang`, gespeicherte Auswahl (Cookie), Konfiguration,

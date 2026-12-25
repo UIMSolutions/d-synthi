@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=D-Synthi
+GenericName=Synthesizer
+Comment=Play and record sounds with a polyphonic synthesizer
+Comment[de]=Klänge mit einem polyphonen Synthesizer spielen und aufnehmen
+Exec=d-synthi
+Icon=io.github.UIMSolutions.d_synthi
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=synth;synthesizer;music;keyboard;sound;Musik;Klang;Klaviatur;
+StartupNotify=true
+StartupWMClass=d-synthi

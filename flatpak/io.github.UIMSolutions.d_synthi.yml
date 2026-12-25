@@ -1,0 +1,93 @@
+# Flatpak-Manifest für D-Synthi (Modus desktop: vibe.d-Server und webview-Fenster).
+# Bauen: siehe flatpak/README.md
+id: io.github.UIMSolutions.d_synthi
+default-branch: stable
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.ldc
+  - org.freedesktop.Sdk.Extension.llvm22   # ldc2 ist gegen libLLVM 22 gelinkt
+command: d-synthi
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # Kein --share=network: Der Server lauscht nur auf 127.0.0.1 im eigenen Netzwerk-Namespace
+  # der Sandbox. Ohne Netzwerkrecht melden die GIO-Portale "NotAllowed" und WebKit lädt die
+  # Seite nicht; deshalb die lokalen Ersatzmodule.
+  - --env=GIO_USE_PROXY_RESOLVER=dummy
+  - --env=GIO_USE_NETWORK_MONITOR=base
+
+build-options:
+  append-path: /usr/lib/sdk/ldc/bin
+  prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+  append-ld-library-path: /usr/lib/sdk/ldc/lib
+  env:
+    LIBRARY_PATH: /app/lib:/usr/lib/sdk/ldc/lib
+
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+
+modules:
+  - name: webview
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DWEBVIEW_WEBKITGTK_API=4.1
+      - -DWEBVIEW_BUILD_STATIC_LIBRARY=OFF
+      - -DWEBVIEW_BUILD_AMALGAMATION=OFF
+      - -DWEBVIEW_BUILD_TESTS=OFF
+      - -DWEBVIEW_BUILD_EXAMPLES=OFF
+      - -DWEBVIEW_BUILD_DOCS=OFF
+      - -DWEBVIEW_ENABLE_CHECKS=OFF
+    post-install:
+      - install -Dm644 LICENSE /app/share/licenses/${FLATPAK_ID}/webview/LICENSE
+    sources:
+      - type: archive
+        url: https://github.com/webview/webview/archive/refs/tags/0.12.0.tar.gz
+        sha256: e2c8d0bed3fcd13e624074448b7d3b1d0b0d03546a15839f17ee0013f2cba1db
+
+  - name: d-synthi
+    buildsystem: simple
+    build-options:
+      env:
+        DUB_HOME: /run/build/d-synthi/.dub-home
+    build-commands:
+      - sh dub-add-local.sh
+      - dub build --config=desktop --build=release --compiler=ldc2 --skip-registry=all
+      - install -Dm755 d-synthi -t /app/bin
+      - install -Dm644 flatpak/${FLATPAK_ID}.desktop -t /app/share/applications
+      - install -Dm644 flatpak/${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 flatpak/${FLATPAK_ID}.svg -t /app/share/icons/hicolor/scalable/apps
+      # Lizenztexte der eigenen und der eingebauten Software
+      - install -Dm644 LICENSE NOTICE -t /app/share/licenses/${FLATPAK_ID}
+      - install -Dm644 tabler-LICENSE /app/share/licenses/${FLATPAK_ID}/tabler/LICENSE
+      - |
+        for f in dub-packages/*/LICENSE*; do
+          install -Dm644 "$f" -t "/app/share/licenses/${FLATPAK_ID}/$(basename "$(dirname "$f")")"
+        done
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .dub
+          - .flatpak-builder
+          - .ui5-tools
+          - .yamlink
+          - build-dir
+          - repo
+          - legacy
+          - d-synthi
+          - synthesizer
+      - type: file
+        url: https://raw.githubusercontent.com/tabler/tabler/v1.0.0/LICENSE
+        sha256: ef5d45031adce79eeaf17f04a966871137589f9b60d18e4520ade84b291dcd05
+        dest-filename: tabler-LICENSE
+      - dub-sources.json

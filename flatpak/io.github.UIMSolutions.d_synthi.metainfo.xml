@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.UIMSolutions.d_synthi</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>D-Synthi</name>
+  <summary>Play and record sounds with a polyphonic synthesizer</summary>
+  <summary xml:lang="de">Klänge mit einem polyphonen Synthesizer spielen und aufnehmen</summary>
+  <developer id="io.github.uimsolutions">
+    <name>UIMSolutions</name>
+  </developer>
+  <description>
+    <p>
+      D-Synthi is a small synthesizer. Play it with the mouse, by touch or on the computer
+      keyboard, and shape the sound with sliders while you play.
+    </p>
+    <p xml:lang="de">
+      D-Synthi ist ein kleiner Synthesizer. Gespielt wird mit Maus, Touch oder
+      Computertastatur, der Klang lässt sich beim Spielen mit Reglern formen.
+    </p>
+    <ul>
+      <li>Up to eight notes at once</li>
+      <li xml:lang="de">Bis zu acht Noten gleichzeitig</li>
+      <li>Sine, square, saw and triangle waveforms</li>
+      <li xml:lang="de">Wellenformen Sinus, Rechteck, Säge und Dreieck</li>
+      <li>Low-pass filter, LFO and ADSR envelope</li>
+      <li xml:lang="de">Tiefpassfilter, LFO und ADSR-Hüllkurve</li>
+      <li>Record up to five minutes and play along with the recording</li>
+      <li xml:lang="de">Bis zu fünf Minuten aufnehmen und zur Aufnahme spielen</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.UIMSolutions.d_synthi.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/UIMSolutions/d-synthi/main/docs/screenshot.png</image>
+      <caption>Sound controls, recording and keyboard</caption>
+      <caption xml:lang="de">Klangregler, Aufnahme und Klaviatur</caption>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/UIMSolutions/d-synthi</url>
+  <url type="bugtracker">https://github.com/UIMSolutions/d-synthi/issues</url>
+  <url type="vcs-browser">https://github.com/UIMSolutions/d-synthi</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <releases>
+    <release version="1.1.0" date="2026-12-25">
+      <description>
+        <p>First Flatpak release, with recording and playback.</p>
+        <p xml:lang="de">Erste Flatpak-Version, mit Aufnahme und Wiedergabe.</p>
+      </description>
+    </release>
+  </releases>
+</component>

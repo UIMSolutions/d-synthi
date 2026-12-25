@@ -6,3 +6,7 @@
 /synthesizer-test-*
 *.o
 *.a
+.flatpak-builder/
+/build-dir/
+/repo/
+*.flatpak
