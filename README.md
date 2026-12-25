@@ -1,20 +1,21 @@
-# Synthesizer
+# D-Synthi
 
-Polyphoner Synthesizer in D mit Filter, LFO und Hüllkurve. Die Oberfläche (tabler.io, htmx)
+Polyphoner Synthesizer in D mit Filter, LFO, Hüllkurve, Aufnahme und Wiedergabe. Die Oberfläche (tabler.io, htmx)
 liefert vibe.d aus; sie erscheint in einem webview-Fenster oder im Browser. Der Ton läuft über SDL2.
 
-Autor: Ozan Nurettin Süel · © 2026 Ozan Nurettin Süel · Lizenz: MIT (siehe [LICENSE](LICENSE))
+Autor: Ozan Nurettin Süel · © 2026 Ozan Nurettin Süel · Lizenz: Apache 2.0 (siehe [LICENSE](LICENSE))
 
 ## Voraussetzungen
 - dub und dmd oder ldc
 - SDL2: `sudo apt install libsdl2-dev`
-- nur für das Fenster: [libwebview](https://github.com/webview/webview) mit WebKitGTK
+- nur für den Modus `desktop`: [libwebview](https://github.com/webview/webview) mit WebKitGTK
 
 Zur Laufzeit ist kein Internet nötig: tabler.io und htmx sind in die Binärdatei eingebettet.
 
 ## Starten
-    dub run                       # Fenster
-    dub run -c headless           # nur Server, dann http://127.0.0.1:8765 öffnen
+    dub run                       # Modus desktop: eigenes Fenster (webview)
+    dub run -- --mode=server      # Modus server: http://127.0.0.1:8765 im Browser öffnen
+    dub run -c headless           # nur Modus server, baut ohne libwebview
     dub run -- --port=9000        # anderer Port
     dub run -- --lang=ja          # Sprache festlegen
     dub run -- --help             # Hilfe
@@ -33,6 +34,10 @@ ohne Kompilieren. Neue Sprache: Datei anlegen und `Language` in
 ## Bedienung
 Klaviatur per Maus, Touch oder Computertastatur. Belegt sind die Tasten an den Positionen
 A W S E D F T G Y H U J K (QWERTY), auf anderen Layouts an derselben Stelle.
+**Aufnahme:** „Aufnehmen“ schneidet den Klang mit, „Stopp“ beendet, „Abspielen“ gibt ihn wieder; dabei
+kann man weiterspielen. Es gibt eine Aufnahme von höchstens 5 Minuten. Sie liegt nur im Arbeitsspeicher
+und geht beim Beenden verloren.
+
 Eine Erklärung aller Regler steht in der Oberfläche unter „Hilfe“.
 
 ## Konfiguration
@@ -41,6 +46,7 @@ Eine Erklärung aller Regler steht in der Oberfläche unter „Hilfe“.
 | Schlüssel | Umgebungsvariable | Vorgabe |
 |---|---|---|
 | `port` | `SYNTHESIZER_PORT` | 8765 |
+| `mode` | `SYNTHESIZER_MODE` | `auto` (`desktop`, wenn eingebaut, sonst `server`) |
 | `language` | `SYNTHESIZER_LANGUAGE` | `auto` |
 | `translationsDir` | `SYNTHESIZER_TRANSLATIONS_DIR` | `data/i18n` |
 | `tlsCertificate` | `SYNTHESIZER_TLS_CERTIFICATE` | leer |
@@ -53,7 +59,7 @@ Hexagonal unter `source/uim/synthesizer/`; Abhängigkeiten zeigen nach innen.
 
 | Schicht | Inhalt |
 |---|---|
-| `domain` | Synthesizer, Stimme, Hüllkurve, Filter, LFO, Oszillator, Wertebereiche, Sprachen |
+| `domain` | Synthesizer, Rekorder, Stimme, Hüllkurve, Filter, LFO, Oszillator, Wertebereiche, Sprachen |
 | `ports` | Steuerung, Audioausgabe, Übersetzer, Übersetzungsquelle |
 | `application` | Use Case `ControlSynthesizer`, `TranslationService`, `AppInfo` |
 | `infrastructure` | Konfiguration, SDL-Audio |
@@ -64,7 +70,7 @@ Hexagonal unter `source/uim/synthesizer/`; Abhängigkeiten zeigen nach innen.
 
 ## Tests
     dub test -c headless
-    dub build -c headless && tests/smoke.sh ./synthesizer
+    dub build -c headless && tests/smoke.sh ./d-synthi
 
 ## Sicherheit
 Der Server bindet nur an 127.0.0.1, prüft Host- und Origin-Header und setzt eine Content-Security-Policy.

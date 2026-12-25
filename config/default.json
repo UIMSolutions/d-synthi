@@ -1,5 +1,6 @@
 {
   "port": 8765,
+  "mode": "auto",
   "language": "auto",
   "translationsDir": "data/i18n",
   "tlsCertificate": "",

@@ -1,7 +1,7 @@
 /**
  * Author:    Ozan Nurettin Süel
  * Copyright: © 2026 Ozan Nurettin Süel
- * License:   MIT
+ * License:   Apache-2.0
  */
 module uim.synthesizer.infrastructure.configuration.app_config;
 
@@ -16,6 +16,7 @@ import std.process : environment;
 struct AppConfig
 {
     ushort port;
+    string mode;            /// "desktop", "server" oder "auto" (desktop, wenn eingebaut)
     string language;        /// "auto" oder Sprachcode
     string translationsDir;
     string tlsCertificate;  /// PEM-Dateien; beide gesetzt = HTTPS
@@ -49,6 +50,7 @@ struct AppConfig
     void applyEnvironment(string[string] env)
     {
         if (auto v = "SYNTHESIZER_PORT" in env)             port = (*v).to!ushort;
+        if (auto v = "SYNTHESIZER_MODE" in env)             mode = *v;
         if (auto v = "SYNTHESIZER_LANGUAGE" in env)         language = *v;
         if (auto v = "SYNTHESIZER_TRANSLATIONS_DIR" in env) translationsDir = *v;
         if (auto v = "SYNTHESIZER_TLS_CERTIFICATE" in env)  tlsCertificate = *v;

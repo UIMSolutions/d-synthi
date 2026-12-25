@@ -1,4 +1,4 @@
-/* Synthesizer – © 2026 Ozan Nurettin Süel, MIT */
+/* D-Synthi – © 2026 Ozan Nurettin Süel, Apache-2.0 */
 'use strict';
 const $ = s => document.querySelector(s);
 
@@ -58,8 +58,27 @@ function startSynth() {
   function connect() {
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     ws.onopen = () => { showStatus(true); sendWave(); sendFilter(); sendLfo(); sendEnv(); };
-    ws.onclose = () => { showStatus(false); releaseAll(); setTimeout(connect, 1000); };
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'transport') showTransport(m); };
+    ws.onclose = () => { showStatus(false); showTransport(null); releaseAll(); setTimeout(connect, 1000); };
   }
+
+  /* Aufnahme und Wiedergabe: der Server kennt den Stand, die Knöpfe zeigen ihn nur an */
+  const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function showTransport(m) { // null = keine Verbindung
+    const recording = !!m && m.state === 'recording', playing = !!m && m.state === 'playing';
+    const mark = (b, on) => { b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
+    mark($('#rec-record'), recording);
+    mark($('#rec-play'), playing);
+    $('#rec-record').disabled = !m;
+    $('#rec-play').disabled = !m || recording || !m.hasRecording;
+    $('#rec-stop').disabled = !recording && !playing;
+    $('#rec-time').textContent = !m ? clock(0)
+      : playing ? clock(m.elapsed) + ' / ' + clock(m.length) : clock(recording ? m.elapsed : m.length);
+  }
+  const isOn = b => b.getAttribute('aria-pressed') === 'true';
+  $('#rec-record').addEventListener('click', e => send({ t: isOn(e.currentTarget) ? 'stop' : 'record' })); // zweiter Klick beendet
+  $('#rec-play').addEventListener('click', () => send({ t: 'play' }));
+  $('#rec-stop').addEventListener('click', () => send({ t: 'stop' }));
 
   /* Auswahlknöpfe */
   function group(sel, key, fn) {

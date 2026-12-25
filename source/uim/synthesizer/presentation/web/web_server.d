@@ -1,12 +1,12 @@
 /**
  * Author:    Ozan Nurettin Süel
  * Copyright: © 2026 Ozan Nurettin Süel
- * License:   MIT
+ * License:   Apache-2.0
  */
 module uim.synthesizer.presentation.web.web_server;
 
 import core.sync.semaphore : Semaphore;
-import core.time : days, Duration;
+import core.time : days, Duration, msecs;
 import std.conv : to;
 import std.digest.crc : crc32Of;
 import std.digest : toHexString;
@@ -191,8 +191,13 @@ final class WebServer
         bool[128] held; // vom Client gehaltene Noten, werden beim Trennen losgelassen
         try
         {
-            while (sock.waitForData())
+            string sent;
+            while (sock.connected)
             {
+                // Neuen Stand melden, auch wenn Aufnahme oder Wiedergabe von selbst endet.
+                immutable status = transportMessage();
+                if (status != sent) { sock.send(status); sent = status; }
+                if (!sock.waitForData(100.msecs)) continue;
                 immutable text = sock.receiveText();
                 try dispatch(text, held);
                 catch (Exception e) logDebug("Ignored message: %s", e.msg);
@@ -206,6 +211,19 @@ final class WebServer
                     try synth.noteOff(cast(int) n);
                     catch (Exception e) logDebug("noteOff failed: %s", e.msg);
         }();
+    }
+
+    /// Ganze Sekunden genügen der Anzeige und halten die Zahl der Nachrichten klein.
+    private string transportMessage() @trusted
+    {
+        immutable s = synth.transport();
+        auto j = Json.emptyObject;
+        j["t"] = "transport";
+        j["state"] = s.state.to!string;
+        j["elapsed"] = cast(int) s.elapsed;
+        j["length"] = cast(int) s.length;
+        j["hasRecording"] = s.length > 0;
+        return j.toString();
     }
 
     private void dispatch(string text, ref bool[128] held) @trusted
@@ -229,6 +247,9 @@ final class WebServer
             case "filter": synth.setFilter(num("cutoff"), num("resonance")); break;
             case "lfo":    synth.setLfo(num("rate"), num("depth"), j["target"].get!string.to!LfoTarget); break;
             case "env":    synth.setEnvelope(num("attack"), num("decay"), num("sustain"), num("release")); break;
+            case "record": synth.record(); break;
+            case "play":   synth.play(); break;
+            case "stop":   synth.stopTransport(); break;
             default: throw new InvalidParameterException("Unknown message type");
         }
     }

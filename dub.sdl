@@ -1,16 +1,16 @@
-name "synthesizer"
-description "Polyphoner Synthesizer in D: vibe.d + tabler.io + htmx im webview, hexagonale Architektur"
+name "d-synthi"
+description "D-Synthi, polyphoner Synthesizer in D: vibe.d + tabler.io + htmx im webview, hexagonale Architektur"
 authors "Ozan Nurettin Süel"
 copyright "Copyright © 2026, Ozan Nurettin Süel"
-license "MIT"
+license "Apache-2.0"
 targetType "executable"
 mainSourceFile "source/app.d"
 dependency "vibe-d:http" version="~>0.10.7"
 dependency "bindbc-sdl" version="~>1.4.0"
 stringImportPaths "views" "config" "data"
 
-// Standard: Fenster über libwebview
-configuration "webview" {
+// Standard: Fenster über libwebview, mit --mode=server auch nur der Server
+configuration "desktop" {
     libs "webview"
 }
 

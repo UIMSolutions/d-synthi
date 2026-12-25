@@ -45,6 +45,22 @@ block content
 		.col-12
 			.card
 				.card-header
+					h2.card-title= view.t("rec.title")
+					.card-subtitle.ms-auto= view.t("rec.hint")
+				.card-body.d-flex.flex-wrap.align-items-center.gap-2
+					button#rec-record.btn.btn-outline-danger(type="button", aria-pressed="false", disabled)
+						span.me-2(aria-hidden="true") ●
+						span= view.t("rec.record")
+					button#rec-play.btn.btn-outline-success(type="button", aria-pressed="false", disabled)
+						span.me-2(aria-hidden="true") ▶
+						span= view.t("rec.play")
+					button#rec-stop.btn.btn-outline-secondary(type="button", disabled)
+						span.me-2(aria-hidden="true") ■
+						span= view.t("rec.stop")
+					output#rec-time.ms-auto.text-secondary 0:00
+		.col-12
+			.card
+				.card-header
 					h2.card-title= view.t("keys.title")
 					.card-subtitle.ms-auto= view.t("keys.hint")
 				.card-body

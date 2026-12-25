@@ -10,6 +10,7 @@ flowchart LR
   C -.-> UC[ControlSynthesizer]
   T -.-> TS[TranslationService]
   UC --> D[domain.Synthesizer]
+  UC --> Rec[domain.Recorder]
   UC --> A([AudioOutputPort])
   TS --> R([TranslationRepository])
   A -.-> SDL[SdlAudioOutput]
@@ -28,7 +29,9 @@ classDiagram
   Voice *-- Filter
   Lfo --> LfoTarget
   Synthesizer --> Waveform
+  Recorder --> TransportState
   class Synthesizer { noteOn() noteOff() setWaveform() setFilter() setLfo() setEnvelope() render() }
+  class Recorder { prepare() record() play() stop() process() }
 ```
 
 ## Note anschlagen
@@ -44,4 +47,5 @@ sequenceDiagram
   U->>S: noteOn(60) (mit Sperre)
   A->>U: render(Puffer)
   U->>S: render(Puffer) (mit Sperre)
+  Note over U: Recorder.process(Puffer) nimmt auf oder mischt zu
 ```

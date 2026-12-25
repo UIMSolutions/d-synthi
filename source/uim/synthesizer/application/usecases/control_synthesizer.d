@@ -1,12 +1,13 @@
 /**
  * Author:    Ozan Nurettin Süel
  * Copyright: © 2026 Ozan Nurettin Süel
- * License:   MIT
+ * License:   Apache-2.0
  */
 module uim.synthesizer.application.usecases.control_synthesizer;
 
 import core.sync.mutex : Mutex;
 import std.exception : enforce;
+import uim.synthesizer.domain.entities.recorder;
 import uim.synthesizer.domain.entities.synthesizer;
 import uim.synthesizer.domain.enumerations.lfo_target;
 import uim.synthesizer.domain.enumerations.waveform;
@@ -18,7 +19,9 @@ import uim.synthesizer.ports.usecases.synth_control;
 final class ControlSynthesizer : SynthControlPort
 {
     private enum sampleRate = 44_100;
+    private enum maxRecordingSeconds = 5 * 60; // rund 26 MB
     private Synthesizer synth;
+    private Recorder recorder;
     private Mutex lock;
     private AudioOutputPort audio;
 
@@ -27,6 +30,7 @@ final class ControlSynthesizer : SynthControlPort
         this.audio = audio;
         lock = new Mutex;
         synth = new Synthesizer(sampleRate);
+        recorder = new Recorder(maxRecordingSeconds * sampleRate);
     }
 
     void start() { audio.start(sampleRate, &render); }
@@ -38,6 +42,24 @@ final class ControlSynthesizer : SynthControlPort
     void setFilter(float c, float q) { locked({ synth.setFilter(c, q); }); }
     void setLfo(float r, float d, LfoTarget t) { locked({ synth.setLfo(r, d, t); }); }
     void setEnvelope(float a, float d, float s, float r) { locked({ synth.setEnvelope(a, d, s, r); }); }
+
+    void record()
+    {
+        recorder.prepare(); // außerhalb der Sperre, damit der Ton nicht aussetzt
+        locked({ recorder.record(); });
+    }
+    void play()          { locked({ recorder.play(); }); }
+    void stopTransport() { locked({ recorder.stop(); }); }
+
+    TransportStatus transport()
+    {
+        TransportStatus s;
+        locked({
+            s = TransportStatus(recorder.state, recorder.elapsed / double(sampleRate),
+                                recorder.length / double(sampleRate));
+        });
+        return s;
+    }
 
     private static void checkNote(int n)
     {
@@ -53,6 +75,6 @@ final class ControlSynthesizer : SynthControlPort
 
     private void render(float[] buf) nothrow
     {
-        locked({ synth.render(buf); });
+        locked({ synth.render(buf); recorder.process(buf); });
     }
 }

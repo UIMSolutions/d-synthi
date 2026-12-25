@@ -1,11 +1,11 @@
 /**
  * Author:    Ozan Nurettin Süel
  * Copyright: © 2026 Ozan Nurettin Süel
- * License:   MIT
+ * License:   Apache-2.0
  */
 module uim.synthesizer.presentation.cli.options;
 
-import std.algorithm : map;
+import std.algorithm : among, map;
 import std.array : join;
 import std.format : format;
 import std.getopt : getopt;
@@ -27,10 +27,12 @@ CliOptions parseCommandLine(string[] args, ref AppConfig config)
 {
     CliOptions o;
     string language;
-    getopt(args, "port|p", &config.port, "lang|l", &language,
+    getopt(args, "mode|m", &config.mode, "port|p", &config.port, "lang|l", &language,
            "help|h", &o.help, "version|v", &o.showVersion);
     if (args.length > 1) throw new Exception("Unexpected argument: " ~ args[1]);
     if (language.length) { config.language = language; o.languageGiven = true; }
+    if (!config.mode.among("auto", "desktop", "server"))
+        throw new Exception("Unsupported mode: " ~ config.mode ~ " (desktop|server|auto)");
     Language parsed;
     if (config.language != "auto" && !tryParseLanguage(config.language, parsed))
         throw new Exception("Unsupported language: " ~ config.language ~ " (" ~ languageCodes ~ ")");
@@ -52,11 +54,11 @@ Language consoleLanguage(string configured)
 
 string helpText(const TranslatorPort t, Language l)
 {
-    return format("%s %s\n%s\n\n%s: synthesizer [--port=8765] [--lang=%s]\n\n"
-        ~ "  -p, --port     %s\n  -l, --lang     %s\n  -h, --help     %s\n  -v, --version  %s\n",
+    return format("%s %s\n%s\n\n%s: d-synthi [--mode=desktop|server] [--port=8765] [--lang=%s]\n\n"
+        ~ "  -m, --mode     %s\n  -p, --port     %s\n  -l, --lang     %s\n  -h, --help     %s\n  -v, --version  %s\n",
         AppInfo.name, AppInfo.appVersion, t.text(l, "about.description"),
         t.text(l, "cli.usage"), languageCodes,
-        t.text(l, "cli.port"), t.text(l, "cli.lang"), t.text(l, "cli.help"), t.text(l, "cli.version"));
+        t.text(l, "cli.mode"), t.text(l, "cli.port"), t.text(l, "cli.lang"), t.text(l, "cli.help"), t.text(l, "cli.version"));
 }
 
 string versionText(const TranslatorPort t, Language l)

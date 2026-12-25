@@ -1,7 +1,7 @@
 /**
  * Author:    Ozan Nurettin Süel
  * Copyright: © 2026 Ozan Nurettin Süel
- * License:   MIT
+ * License:   Apache-2.0
  */
 module uim.synthesizer.ports.repositories.translation_repository;
 

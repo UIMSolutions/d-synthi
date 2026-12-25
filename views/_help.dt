@@ -1,6 +1,6 @@
 h2= view.t("help.title")
 p= view.t("help.intro")
-- foreach (topic; ["keys", "osc", "filter", "lfo", "env"])
+- foreach (topic; ["keys", "osc", "filter", "lfo", "env", "rec"])
 	h3= view.t(topic ~ ".title")
 	p= view.t("help." ~ topic)
 h3= view.t("help.trouble.title")

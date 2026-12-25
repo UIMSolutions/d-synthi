@@ -1,5 +1,7 @@
 .yamlink/
 .dub/
+/d-synthi
+/d-synthi-test-*
 /synthesizer
 /synthesizer-test-*
 *.o
